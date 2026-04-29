@@ -1,0 +1,17 @@
+{
+  "name": "ICT + TJR Trading Strategy",
+  "short_name": "TJR Strategy",
+  "description": "Full ICT & TJR Smart Money trading strategy for Forex, Gold, NASDAQ and Stocks",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0c0f",
+  "theme_color": "#0a0c0f",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='24' fill='%230a0c0f'/><text x='96' y='130' font-size='100' text-anchor='middle' fill='%2300e5a0'>T</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

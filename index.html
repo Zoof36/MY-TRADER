@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TJR Strategy">
+<meta name="description" content="Full ICT + TJR Smart Money trading strategy">
+<title>ICT + TJR — Full Trading Strategy</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --bg2: #111418;
+    --bg3: #181c22;
+    --bg4: #1e242d;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8edf3;
+    --text2: #8a96a8;
+    --text3: #52606e;
+    --accent: #00e5a0;
+    --accent2: #00b87c;
+    --accent-dim: rgba(0,229,160,0.1);
+    --accent-dim2: rgba(0,229,160,0.06);
+    --gold: #f5b942;
+    --gold-dim: rgba(245,185,66,0.1);
+    --red: #ff4d6a;
+    --red-dim: rgba(255,77,106,0.1);
+    --blue: #4d9fff;
+    --blue-dim: rgba(77,159,255,0.1);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.1);
+    --amber: #fb923c;
+    --amber-dim: rgba(251,146,60,0.1);
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --nav-h: 60px;
+    --sidebar-w: 220px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    background: rgba(10,12,15,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    gap: 1rem;
+    z-index: 100;
+  }
+
+  .topbar-logo {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .topbar-logo span { color: var(--text3); }
+
+  .topbar-divider { width: 1px; height: 20px; background: var(--border2); }
+
+  .topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .install-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(0,229,160,0.25);
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .install-btn:hover { background: rgba(0,229,160,0.18); }
+  .install-btn.visible { display: block; }
+
+  /* LAYOUT */
+  .layout {
+    display: flex;
+    padding-top: var(--nav-h);
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    position: fixed;
+    top: var(--nav-h);
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+    z-index: 50;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .sidebar-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 0 1.25rem;
+    margin-bottom: 6px;
+    margin-top: 1.5rem;
+  }
+
+  .sidebar-section-label:first-child { margin-top: 0; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 1.25rem;
+    font-size: 13.5px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+
+  .nav-item.active {
+    background: var(--accent-dim2);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .nav-icon {
+    width: 18px;
+    height: 18px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 2.5rem 2rem 4rem;
+    max-width: calc(100% - var(--sidebar-w));
+  }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.2s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 2rem; }
+
+  .page-header h1 {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+
+  .page-header p { font-size: 14px; color: var(--text2); }
+
+  .page-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    margin-right: 6px;
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--border2); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .card h3 {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .card p { font-size: 14px; color: var(--text2); line-height: 1.75; }
+
+  .card ul { padding-left: 0; list-style: none; }
+
+  .card ul li {
+    font-size: 14px;
+    color: var(--text2);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    padding-left: 1rem;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .card ul li:last-child { border-bottom: none; }
+
+  .card ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 14px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .card ul li strong { color: var(--text); font-weight: 500; }
+
+  /* METRICS GRID */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+
+  .metric {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    transition: border-color 0.2s;
+  }
+
+  .metric:hover { border-color: var(--border2); }
+
+  .metric-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .metric-value {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .metric-sub { font-size: 12px; color: var(--text3); }
+
+  /* STEPS */
+  .steps { margin-bottom: 0.5rem; }
+
+  .step {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 1.25rem;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-content h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .step-content p { font-size: 13.5px; color: var(--text2); line-height: 1.7; }
+
+  /* RULE ROWS */
+  .rule-row {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .rule-row:last-child { border-bottom: none; }
+
+  .rule-row-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+    padding-top: 2px;
+    min-width: 60px;
+  }
+
+  .rule-row p { font-size: 13.5px; color: var(--text2); line-height: 1.65; }
+  .rule-row p strong { color: var(--text); font-weight: 500; }
+
+  /* SESSION ROWS */
+  .session-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .session-row:last-child { border-bottom: none; }
+
+  .session-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .session-name {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    min-width: 110px;
+  }
+
+  .session-time {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    min-width: 140px;
+  }
+
+  .session-note { font-size: 13px; color: var(--text2); }
+
+  /* WARNING BOX */
+  .warning-box {
+    background: rgba(255,77,106,0.06);
+    border: 1px solid rgba(255,77,106,0.2);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .warning-icon { font-size: 18px; flex-shrink: 0; }
+  .warning-box p { font-size: 13.5px; color: #ff8a9e; line-height: 1.7; }
+  .warning-box p strong { color: #ffb3be; }
+
+  /* FORMULA BOX */
+  .formula-box {
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    font-family: var(--mono);
+  }
+
+  .formula-title { font-size: 11px; color: var(--text3); margin-bottom: 6px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .formula-text { font-size: 14px; color: var(--accent); margin-bottom: 8px; }
+  .formula-example { font-size: 12px; color: var(--text2); line-height: 1.7; }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 4px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+    font-weight: 700;
+    border: 1px solid;
+  }
+
+  .tag-green { color: var(--accent); background: var(--accent-dim); border-color: rgba(0,229,160,0.2); }
+  .tag-red { color: var(--red); background: var(--red-dim); border-color: rgba(255,77,106,0.2); }
+  .tag-gold { color: var(--gold); background: var(--gold-dim); border-color: rgba(245,185,66,0.2); }
+  .tag-blue { color: var(--blue); background: var(--blue-dim); border-color: rgba(77,159,255,0.2); }
+  .tag-purple { color: var(--purple); background: var(--purple-dim); border-color: rgba(167,139,250,0.2); }
+  .tag-amber { color: var(--amber); background: var(--amber-dim); border-color: rgba(251,146,60,0.2); }
+  .tag-teal { color: #2dd4bf; background: rgba(45,212,191,0.08); border-color: rgba(45,212,191,0.2); }
+
+  /* ASSET HEADER */
+  .asset-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .asset-icon {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .asset-name { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--text); }
+  .asset-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: color 0.15s;
+    line-height: 1.5;
+  }
+
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li:hover { color: var(--text); }
+
+  .check-box {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    margin-top: 1px;
+  }
+
+  .checklist li.checked .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .checklist li.checked .check-text { text-decoration: line-through; color: var(--text3); }
+
+  .check-mark {
+    display: none;
+    color: #000;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .checklist li.checked .check-mark { display: block; }
+
+  .progress-bar-wrap {
+    background: var(--bg4);
+    border-radius: 4px;
+    height: 6px;
+    margin: 1rem 0 0.5rem;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+
+  .progress-text {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 1rem;
+  }
+
+  .reset-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 7px 16px;
+    border-radius: 6px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 0.5rem;
+  }
+
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* GRID 2 */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+  /* MOBILE BOTTOM NAV */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(10,12,15,0.97);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    z-index: 100;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mobile-nav::-webkit-scrollbar { display: none; }
+
+  .mobile-nav-inner {
+    display: flex;
+    gap: 2px;
+    padding: 0 8px;
+    min-width: max-content;
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    font-family: var(--sans);
+  }
+
+  .mobile-nav-item.active { background: var(--accent-dim); color: var(--accent); }
+
+  .mobile-nav-item svg { width: 20px; height: 20px; }
+
+  .mobile-nav-label { font-size: 10px; white-space: nowrap; }
+
+  /* MOBILE SIDEBAR TOGGLE */
+  .sidebar-toggle {
+    display: none;
+    background: transparent;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 0px; }
+
+    .sidebar { display: none; }
+    .main { margin-left: 0; max-width: 100%; padding: 1.5rem 1rem 5rem; }
+    .mobile-nav { display: block; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+    .session-row { flex-wrap: wrap; gap: 6px; }
+    .session-note { width: 100%; padding-left: 24px; }
+    .topbar-status { display: none; }
+    .page-header h1 { font-size: 18px; }
+  }
+
+  @media (max-width: 480px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 1rem; }
+    .card-header { margin-bottom: 0.75rem; padding-bottom: 0.75rem; }
+  }
+
+  /* SCROLLBAR */
+  .main::-webkit-scrollbar { width: 4px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+  .main::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* HERO SECTION SPECIAL */
+  .hero-banner {
+    background: linear-gradient(135deg, var(--bg3) 0%, var(--bg2) 100%);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-banner::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,160,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-banner h2 {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-banner h2 span { color: var(--accent); }
+
+  .hero-banner p { font-size: 14px; color: var(--text2); max-width: 480px; }
+
+  .hero-tags { margin-top: 1rem; }
+
+  /* INFOBOX */
+  .infobox {
+    background: var(--accent-dim2);
+    border: 1px solid rgba(0,229,160,0.15);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 12px;
+  }
+
+  .infobox-icon { font-size: 16px; flex-shrink: 0; }
+  .infobox p { font-size: 13.5px; color: #6eddb8; line-height: 1.65; }
+  .infobox p strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-logo">TJR<span>/</span>ICT <span>— Strategy Terminal</span></div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-status">
+    <div class="status-dot"></div>
+    Smart Money Concepts
+  </div>
+  <div class="topbar-right">
+    <button class="install-btn" id="installBtn" onclick="installApp()">+ Install App</button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-section-label">Strategy</div>
+    <div class="nav-item active" onclick="show('overview', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Overview
+    </div>
+    <div class="nav-item" onclick="show('sessions', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Sessions & Kill Zones
+    </div>
+    <div class="nav-item" onclick="show('structure', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Market Structure
+    </div>
+    <div class="nav-item" onclick="show('concepts', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Key Concepts
+    </div>
+    <div class="nav-item" onclick="show('entry', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      Entry Model
+    </div>
+    <div class="sidebar-section-label">Assets</div>
+    <div class="nav-item" onclick="show('assets', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      All Assets
+    </div>
+    <div class="sidebar-section-label">Management</div>
+    <div class="nav-item" onclick="show('risk', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Risk Management
+    </div>
+    <div class="nav-item" onclick="show('checklist', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Trade Checklist
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ===== OVERVIEW ===== -->
+    <div id="overview" class="section active">
+      <div class="hero-banner">
+        <h2>ICT + <span>TJR</span> Strategy</h2>
+        <p>Smart Money Concepts · Institutional Order Flow · Multi-Timeframe Analysis</p>
+        <div class="hero-tags">
+          <span class="tag tag-green">Forex</span>
+          <span class="tag tag-gold">Gold (XAUUSD)</span>
+          <span class="tag tag-blue">NASDAQ</span>
+          <span class="tag tag-purple">US Stocks</span>
+        </div>
+      </div>
+
+      <div class="warning-box">
+        <div class="warning-icon">⚠</div>
+        <p><strong>No strategy is 100% profitable.</strong> Even the world's best traders lose 30–40% of trades. The goal is a high win rate combined with a strong risk-reward ratio so you're profitable over time. Discipline and journaling are your real edge — not perfection.</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric"><div class="metric-label">Target Win Rate</div><div class="metric-value">55–70%</div><div class="metric-sub">quality over quantity</div></div>
+        <div class="metric"><div class="metric-label">Min Risk-Reward</div><div class="metric-value">1 : 3</div><div class="metric-sub">per trade minimum</div></div>
+        <div class="metric"><div class="metric-label">Risk Per Trade</div><div class="metric-value">1%</div><div class="metric-sub">of total account</div></div>
+        <div class="metric"><div class="metric-label">Max Daily Loss</div><div class="metric-value">3%</div><div class="metric-sub">stop trading if hit</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--accent-dim)">💡</div>
+          <h3>The core idea</h3>
+        </div>
+        <p>Banks and institutions (smart money) move markets. They need <strong style="color:var(--text)">liquidity</strong> to fill their massive orders — they deliberately create traps to take retail traders' stop losses before reversing. Your job is to <strong style="color:var(--accent)">stop trading like retail and start reading like an institution.</strong></p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--gold-dim)">⚡</div>
+          <h3>The 3-phase market cycle — ICT Power of 3</h3>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Accumulation</h4>
+              <p>Price consolidates, creating equal highs and equal lows (liquidity pools). Smart money builds their positions quietly during this phase — no sudden moves.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Manipulation (the trap)</h4>
+              <p>Price spikes above or below the consolidation, triggering stop losses and breakout traders. This is the liquidity grab. Most retail traders get stopped out or enter the wrong direction here.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Distribution (the real move)</h4>
+              <p>Price reverses aggressively in the true direction. Smart money is fully positioned and price delivers toward the next liquidity pool. This is where you profit.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--blue-dim)">🔍</div>
+          <h3>What to identify every single day</h3>
+        </div>
+        <ul>
+          <li>Where is liquidity sitting? (equal highs, equal lows, previous day high/low)</li>
+          <li>What is the higher timeframe bias? (bullish or bearish weekly + daily)</li>
+          <li>Which kill zone are we currently in?</li>
+          <li>Has a manipulation / liquidity sweep occurred yet today?</li>
+          <li>Is there a valid order block or FVG to target for entry?</li>
+          <li>Does the entry have confluence across at least 2–3 timeframes?</li>
+          <li>What is today's draw on liquidity — where is price most likely to go?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== SESSIONS ===== -->
+    <div id="sessions" class="section">
+      <div class="page-header">
+        <h1>Sessions & Kill Zones</h1>
+        <p>Only trade during high-probability windows. Most losing trades happen at the wrong time.</p>
+      </div>
+
+      <div class="infobox">
+        <div class="infobox-icon">⏰</div>
+        <p><strong>Kill zones</strong> are specific windows when institutional order flow is highest. Trading outside these windows means fighting low-volume, choppy, unpredictable price action. All times below are in <strong>UTC</strong>.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>The 4 kill zones</h3>
+        </div>
+        <div class="session-row">
+          <div class="session-dot" style="background:#4d9fff"></div>
+          <div class="session-name">Asia Range</div>
+          <div class="session-time">20:00 – 00:00 UTC</div>
+          <div class="session-note">Sets the daily range. Watch for sweeps of this range during London open.</div>
+        </div>
+        <div class="session-row">
+          <div class="session-dot" style="background:#00e5a0"></div>
+          <div class="session-name">London Open</div>
+          <div class="session-time">02:00 – 05:00 UTC</div>
+          <div class="session-note">High-probability reversal zone. Best window for all Forex pairs.</div>
+        </div>
+        <div class="session-row">
+          <div class="session-dot" style="background:#f5b942"></div>
+          <div class="session-name">NY Open</div>
+          <div class="session-time">07:00 – 10:00 UTC</div>
+          <div class="session-note">Highest volume. Best for NASDAQ, Gold, and US-correlated pairs.</div>
+        </div>
+        <div class="session-row">
+          <div class="session-dot" style="background:#a78bfa"></div>
+          <div class="session-name">NY Afternoon</div>
+          <div class="session-time">13:00 – 16:00 UTC</div>
+          <div class="session-note">Lower probability. Avoid unless the setup is extremely clear.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>TJR session rules</h3></div>
+        <div class="rule-row"><div class="rule-row-label">Rule 1</div><p>Never trade the first 5 minutes of any session open. Wait for the initial candle to form before looking for entries — the open is often manipulated.</p></div>
+        <div class="rule-row"><div class="rule-row-label">Rule 2</div><p><strong>London session = Forex focus.</strong> EUR/USD, GBP/USD, USD/JPY move most aggressively here. Watch for Asia high/low sweeps immediately at the open.</p></div>
+        <div class="rule-row"><div class="rule-row-label">Rule 3</div><p><strong>NY session = Indices + Gold focus.</strong> NASDAQ (NAS100) and XAUUSD see their biggest moves between 07:00–10:00 UTC without exception.</p></div>
+        <div class="rule-row"><div class="rule-row-label">Rule 4</div><p><strong>Dead zones: avoid 10:00–13:00 UTC and after 16:00 UTC.</strong> Low volume, choppy price action, random wicks. No setups — do not trade.</p></div>
+        <div class="rule-row"><div class="rule-row-label">Rule 5</div><p>Check your <strong>economic calendar every day before the session.</strong> High-impact news (NFP, CPI, FOMC) overrides all setups — avoid trading 30 min before and 15 min after.</p></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Key daily reference levels (mark these every day)</h3></div>
+        <ul>
+          <li><strong>Previous Day High (PDH)</strong> — major buy-side liquidity target above price</li>
+          <li><strong>Previous Day Low (PDL)</strong> — major sell-side liquidity target below price</li>
+          <li><strong>Asian session high/low</strong> — London frequently sweeps these in the first hour</li>
+          <li><strong>Monday weekly open</strong> — strong bias reference throughout the entire week</li>
+          <li><strong>Midnight open (00:00 UTC)</strong> — TJR marks this as a critical anchor every day</li>
+          <li><strong>NY open price (07:00 UTC)</strong> — premium/discount anchor for the NY session</li>
+          <li><strong>Weekly high/low</strong> — major liquidity magnets for the current week</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== STRUCTURE ===== -->
+    <div id="structure" class="section">
+      <div class="page-header">
+        <h1>Market Structure Analysis</h1>
+        <p>Always start top-down. Never look at a 5M chart without knowing the Weekly and Daily context first.</p>
+      </div>
+
+      <div class="infobox">
+        <div class="infobox-icon">📊</div>
+        <p>The top-down approach: <strong>Weekly → Daily → 4H → 1H → 15M → 5M entry.</strong> Higher timeframes set the bias and key levels. Lower timeframes give the precise entry trigger.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Top-down timeframe workflow</h3></div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Weekly chart — establish the macro bias</h4>
+              <p>Is the market in an uptrend or downtrend? Are you approaching a weekly order block or major liquidity pool? This sets your directional bias for the entire week. Never trade against the weekly trend — this is the #1 rule.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Daily chart — confirm the narrative</h4>
+              <p>Look for daily order blocks, FVGs (imbalances), and liquidity sweeps. Where did price last close? Is there a daily FVG that price may be drawn to fill? Mark PDH and PDL on this timeframe.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>4H chart — find premium / discount zones</h4>
+              <p>Draw a Fibonacci from the most recent swing low to swing high. Premium = above 50% equilibrium (look for sells here). Discount = below 50% (look for buys here). Only seek buys in discount, sells in premium — this one rule eliminates most bad trades.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>1H chart — identify the entry zone</h4>
+              <p>Look for 1H order blocks and FVGs within your 4H premium/discount zone. This is where price is likely to react. Watch for a Market Structure Shift (MSS) or Break of Structure (BOS) confirming your direction.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+              <h4>15M / 5M — execute the entry</h4>
+              <p>Wait for a displacement candle creating an FVG, then a pullback into that FVG or the nearest order block. This is your trigger. Entry must align with all higher timeframe context — no isolated signals.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Structure terminology</h3></div>
+        <div class="rule-row"><div class="rule-row-label">BOS</div><p><strong>Break of Structure</strong> — price breaks a previous swing high (bullish BOS) or swing low (bearish BOS). Confirms trend continuation. Look for these on 1H and 4H.</p></div>
+        <div class="rule-row"><div class="rule-row-label">MSS</div><p><strong>Market Structure Shift</strong> — a reversal signal. In a downtrend, price takes out a swing high = first sign of a bullish reversal. This is your earliest entry signal after a liquidity sweep.</p></div>
+        <div class="rule-row"><div class="rule-row-label">CHoCH</div><p><strong>Change of Character</strong> — a strong opposing move signaling the trend is changing. Stronger confirmation than MSS. Use this to flip your daily bias.</p></div>
+        <div class="rule-row"><div class="rule-row-label">PDH/PDL</div><p><strong>Previous Day High/Low</strong> — the most important intraday liquidity levels. These are swept regularly during kill zones before the real move begins.</p></div>
+        <div class="rule-row"><div class="rule-row-label">EQH/EQL</div><p><strong>Equal Highs / Equal Lows</strong> — two or more highs/lows at the same price level. These are obvious liquidity pools that institutions target to fill orders.</p></div>
+      </div>
+    </div>
+
+    <!-- ===== CONCEPTS ===== -->
+    <div id="concepts" class="section">
+      <div class="page-header">
+        <h1>Key ICT + TJR Concepts</h1>
+        <p>The building blocks of every high-probability setup. Master these before anything else.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--accent-dim)">📦</div>
+          <h3>Order Blocks (OB)</h3>
+        </div>
+        <div style="margin-bottom:10px"><span class="tag tag-green">Bullish OB</span><span class="tag tag-red">Bearish OB</span><span class="tag tag-blue">Best on 1H / 4H</span></div>
+        <p style="margin-bottom:12px">The last bearish candle before a strong bullish move (bullish OB), or the last bullish candle before a strong bearish move (bearish OB). These represent the zones where institutions placed their orders. Price frequently returns to these zones to fill remaining orders.</p>
+        <ul>
+          <li><strong>Bullish OB:</strong> identify the last bearish (red/down) candle before a significant up move. The body of that candle is your bullish OB zone.</li>
+          <li><strong>Bearish OB:</strong> identify the last bullish (green/up) candle before a significant down move. That body is your bearish OB zone.</li>
+          <li><strong>Entry:</strong> wait for price to return to the OB zone and show a rejection candle — don't enter on the first touch blindly.</li>
+          <li><strong>Stop loss:</strong> place just below the bottom (or above the top) of the OB with a small buffer of 2–5 pips.</li>
+          <li><strong>Invalidation:</strong> if price closes fully through the OB body, the OB is broken — exit the trade.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--blue-dim)">⬜</div>
+          <h3>Fair Value Gaps (FVG) — Imbalance</h3>
+        </div>
+        <div style="margin-bottom:10px"><span class="tag tag-blue">Very high probability</span><span class="tag tag-purple">Use 15M / 5M for entry</span></div>
+        <p style="margin-bottom:12px">A 3-candle pattern where the wicks of candle 1 and candle 3 do not overlap, creating a gap (imbalance) in price. Markets are magnetically drawn to fill these gaps. TJR uses FVGs as his primary entry zones across all instruments.</p>
+        <ul>
+          <li><strong>Bullish FVG:</strong> gap between high of candle 1 and low of candle 3, price moved up aggressively through this zone</li>
+          <li><strong>Bearish FVG:</strong> gap between low of candle 1 and high of candle 3, price moved down aggressively</li>
+          <li><strong>Best FVGs:</strong> formed during kill zones, align with a higher timeframe OB, created by a displacement candle</li>
+          <li><strong>OTE entry:</strong> enter at the 50% level of the FVG (midpoint) for the Optimal Trade Entry — best risk-reward</li>
+          <li><strong>If FVG fills completely</strong> without reacting, the setup is invalid — do not chase. Move on.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--gold-dim)">💧</div>
+          <h3>Liquidity Pools & Sweeps</h3>
+        </div>
+        <div style="margin-bottom:10px"><span class="tag tag-gold">Buy-side (BSL)</span><span class="tag tag-red">Sell-side (SSL)</span></div>
+        <p style="margin-bottom:12px">Liquidity is where stop losses cluster. Institutions hunt these zones specifically to fill their large orders before reversing. Identifying liquidity is the single most important skill in this entire strategy.</p>
+        <ul>
+          <li><strong>Buy-side liquidity (BSL):</strong> sits above equal highs, PDH, previous week high — these are stop losses from retail shorts that institutions will sweep to go short</li>
+          <li><strong>Sell-side liquidity (SSL):</strong> sits below equal lows, PDL, previous week low — stop losses from retail longs</li>
+          <li><strong>The sweep pattern:</strong> price spikes through the liquidity zone, triggers stops, then reverses rapidly — this is your setup trigger. The key is identifying the reversal candle after the sweep.</li>
+          <li><strong>Never chase the sweep candle</strong> as it's happening. Wait for the close of the next candle confirming reversal.</li>
+          <li><strong>Patience is the skill:</strong> some days the sweep happens at London open, some at NY open. Wait for it.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--purple-dim)">📐</div>
+          <h3>OTE — Optimal Trade Entry (Fibonacci)</h3>
+        </div>
+        <div style="margin-bottom:10px"><span class="tag tag-teal">62% – 79% fib zone</span></div>
+        <p style="margin-bottom:12px">After a displacement move, draw Fibonacci retracement from the swing low to swing high (for buys) or swing high to swing low (for sells). The 62%–79% retracement level is the OTE zone — the highest probability entry point.</p>
+        <ul>
+          <li><strong>For buys:</strong> draw Fibonacci from swing low → swing high. Enter between the 62%–79% pullback level.</li>
+          <li><strong>For sells:</strong> draw Fibonacci from swing high → swing low. Enter between the 62%–79% pullback level.</li>
+          <li><strong>Confluence:</strong> best when the OTE zone aligns with an OB or FVG — this dramatically increases probability.</li>
+          <li>Also mark the -0.5 and -1 extension levels as potential take profit targets</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--amber-dim)">⚖️</div>
+          <h3>Premium & Discount Pricing</h3>
+        </div>
+        <p style="margin-bottom:12px">Using the 50% equilibrium level of any price swing: above 50% = premium (expensive — look for sells). Below 50% = discount (cheap — look for buys). This simple filter eliminates the majority of low-probability trades.</p>
+        <ul>
+          <li><strong>Only buy in discount</strong> (below 50% equilibrium of the swing range)</li>
+          <li><strong>Only sell in premium</strong> (above 50% equilibrium)</li>
+          <li>The further from equilibrium your entry is, the better the risk-reward ratio</li>
+          <li>Equilibrium itself (50%) can be used as a take profit zone when entering from the extremes</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--red-dim)">⚡</div>
+          <h3>Displacement Candle</h3>
+        </div>
+        <p>A strong, high-momentum candle (usually 2–3x the size of surrounding candles) that breaks structure decisively and creates a Fair Value Gap. This is the engine of every trade setup. You look for displacement to confirm the institutional direction and then wait for price to retrace into the FVG created by it. No displacement = no trade.</p>
+      </div>
+    </div>
+
+    <!-- ===== ENTRY MODEL ===== -->
+    <div id="entry" class="section">
+      <div class="page-header">
+        <h1>The Full Entry Model</h1>
+        <p>Follow every step in sequence before pressing buy or sell. Zero shortcuts.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--accent-dim)">🌅</div>
+          <h3>Phase 1 — Pre-market preparation</h3>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Mark your levels (before every session)</h4>
+              <p>Mark PDH, PDL, Asian high/low, weekly high/low, midnight open price (00:00 UTC), NY open price. Use clean horizontal lines on your chart. These are the liquidity pools and reference points for the entire session.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Establish the higher timeframe bias</h4>
+              <p>Weekly and Daily: is the market bullish or bearish? Only look for trades in the direction of the HTF bias. If daily is bullish → only look for buys on lower timeframes. Fighting the daily bias is the #1 cause of losses.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Identify the draw on liquidity</h4>
+              <p>Where is price most likely to go today? Is there BSL above or SSL below acting as a magnet? This is your target before entering any trade. If you don't know where price is going, you don't have a trade.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--gold-dim)">🎯</div>
+          <h3>Phase 2 — Kill zone entry sequence</h3>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Wait for the manipulation / liquidity sweep</h4>
+              <p>Watch for price to spike into a liquidity pool (equal highs/lows, PDH, PDL, or the Asia range). This is the "trap" phase. Do not enter during the spike — wait for it to complete and close. This is where patience separates profitable traders from losers.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+              <h4>Confirm a Market Structure Shift (MSS)</h4>
+              <p>After the sweep, wait for a candle to close on the opposite side. On the 5M or 15M chart, price must break a recent swing in the opposite direction. This confirms smart money has reversed — you now have directional confirmation.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">6</div>
+            <div class="step-content">
+              <h4>Identify a displacement candle + FVG</h4>
+              <p>After the MSS, look for a strong displacement candle that creates a Fair Value Gap. This is your entry zone. Mark the full FVG clearly on your chart. The displacement confirms institutional commitment to the new direction.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">7</div>
+            <div class="step-content">
+              <h4>Enter at the FVG / OB on retracement</h4>
+              <p>Wait for price to retrace into the FVG or the nearest order block. Enter at the 50% midpoint of the FVG (OTE). Confirm with a reaction candle (engulfing, pin bar, or strong close) at the zone. This is your entry candle.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--blue-dim)">📍</div>
+          <h3>Phase 3 — Stop loss & targets</h3>
+        </div>
+        <div class="rule-row"><div class="rule-row-label">Stop Loss</div><p>Place below the low of the displacement candle, or below/above the OB — whichever is further from entry. Never place your stop inside the FVG zone.</p></div>
+        <div class="rule-row"><div class="rule-row-label">TP1 — 50%</div><p>The midpoint of the move toward the next liquidity pool. Take partial profit here (close 30–50% of position). Move stop loss to breakeven immediately after hitting TP1.</p></div>
+        <div class="rule-row"><div class="rule-row-label">TP2 — Full</div><p>The next major liquidity pool — equal highs/lows, PDH, PDL, or the weekly high/low. Let the remaining 50–70% of your position run to this level for maximum reward.</p></div>
+        <div class="rule-row"><div class="rule-row-label">Min R:R</div><p>Calculate before entering. Must be at least 1:3. If you cannot find 1:3 on this setup, skip it completely. Another setup will come.</p></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--purple-dim)">🛠</div>
+          <h3>Trade management rules (TJR)</h3>
+        </div>
+        <ul>
+          <li>Once price reaches TP1, immediately move stop loss to breakeven — the trade is now free</li>
+          <li><strong>Never move your stop against your position</strong> to "give it more room" — this is the single most destructive habit in trading</li>
+          <li>Do not trail stop too early — let the trade breathe to TP1 before managing</li>
+          <li>If price returns to entry with stop at breakeven: accept the scratch and re-evaluate the setup</li>
+          <li>Close the trade and re-enter is often better than holding through a full pullback to entry</li>
+          <li>Journal every single trade: entry reason, what you saw, the result, and your emotion — review weekly</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== ASSETS ===== -->
+    <div id="assets" class="section">
+      <div class="page-header">
+        <h1>Asset-Specific Strategy</h1>
+        <p>Each market has unique characteristics. Adapt the core ICT/TJR model to each instrument.</p>
+      </div>
+
+      <div class="card">
+        <div class="asset-header">
+          <div class="asset-icon" style="color:var(--blue)">FX</div>
+          <div><div class="asset-name">Forex Pairs</div><div class="asset-sub">EUR/USD · GBP/USD · USD/JPY · GBP/JPY · AUD/USD</div></div>
+        </div>
+        <ul>
+          <li><strong>Best kill zone:</strong> London open (02:00–05:00 UTC) + NY open (07:00–10:00 UTC)</li>
+          <li><strong>Daily prep:</strong> always mark Asia high/low — London loves sweeping these. This is your #1 daily setup.</li>
+          <li><strong>EUR/USD:</strong> most predictable Forex pair. Textbook FVGs and OBs. Ideal for learning and practicing the full ICT model.</li>
+          <li><strong>GBP/USD:</strong> more volatile with wider ranges. Higher reward setups but requires tighter risk management and wider stops.</li>
+          <li><strong>GBP/JPY:</strong> extremely volatile. Only trade this pair after 3+ consistent months on EUR/USD. High reward, high risk.</li>
+          <li><strong>USD/JPY:</strong> Japanese Yen pairs — watch during Asian kill zone. Less volatile during London. Best during Tokyo and early NY.</li>
+          <li><strong>AUD/USD / NZD/USD:</strong> commodity-linked pairs — good for multi-day swing trades using the model on 4H charts.</li>
+          <li><strong>News rule:</strong> always check economic calendar. Never hold Forex positions into NFP, CPI, or FOMC announcements.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="asset-header">
+          <div class="asset-icon" style="color:var(--gold)">AU</div>
+          <div><div class="asset-name">Gold — XAUUSD</div><div class="asset-sub">Spot Gold · Most volatile commodity in this strategy</div></div>
+        </div>
+        <ul>
+          <li><strong>Best kill zone:</strong> NY open exclusively (07:00–10:00 UTC). Gold's biggest moves happen here without exception.</li>
+          <li><strong>Position sizing:</strong> wide spreads and high pip value. 1 pip on Gold ≈ $1 per 0.01 lot. Always calculate your lot size carefully.</li>
+          <li><strong>Round number magnets:</strong> $2000, $2100, $2500, $3000 etc. are massive liquidity pools. Always mark these levels — price gravitates to them.</li>
+          <li><strong>HTF levels critical:</strong> weekly OBs and monthly highs/lows act as the strongest magnets for Gold. Daily analysis is essential here.</li>
+          <li><strong>DXY correlation:</strong> when DXY (US Dollar Index) rises → Gold typically falls. Use DXY chart as a daily bias filter before trading Gold.</li>
+          <li><strong>FVGs are extremely reliable on Gold</strong> — especially on the 5M during NY open. Some of TJR's best setups are Gold FVGs at the NY open.</li>
+          <li><strong>Volatility warning:</strong> Gold spikes on news are violent. Always close or protect positions before major US data releases.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="asset-header">
+          <div class="asset-icon" style="color:var(--accent)">NAS</div>
+          <div><div class="asset-name">NASDAQ — NAS100 / US100</div><div class="asset-sub">Tech index · NY session only</div></div>
+        </div>
+        <ul>
+          <li><strong>Best kill zone:</strong> NY open ONLY (07:00–10:00 UTC). Do not trade NASDAQ during the London session.</li>
+          <li><strong>TJR's signature setup:</strong> watch the pre-market range, wait for a sweep of the pre-market high or low at NY open, MSS, then enter on FVG. This is his bread-and-butter NASDAQ trade.</li>
+          <li><strong>Gap fills:</strong> check if NASDAQ has gapped from yesterday's close. These gaps fill with very high frequency — a gap down = bullish FVG below open.</li>
+          <li><strong>S&P500 (SPX) correlation:</strong> always check SPX direction. If SPX is bearish, NASDAQ will follow. Don't fight this correlation.</li>
+          <li><strong>PDH / PDL:</strong> these are extremely respected on NASDAQ. Clear, reliable take profit zones every single day.</li>
+          <li><strong>FOMC / NFP rule:</strong> never hold NASDAQ positions into major US economic events. The spikes are brutal and unpredictable.</li>
+          <li><strong>VIX check:</strong> if VIX is above 25, reduce position sizes by 50% — volatility makes OBs and FVGs less reliable.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="asset-header">
+          <div class="asset-icon" style="color:var(--purple)">STK</div>
+          <div><div class="asset-name">US Stocks — Individual Equities</div><div class="asset-sub">AAPL · NVDA · TSLA · META · MSFT · AMZN</div></div>
+        </div>
+        <ul>
+          <li><strong>Focus on high-volume liquid stocks</strong> only — AAPL, NVDA, TSLA, META, MSFT, AMZN. These respect SMC concepts cleanly.</li>
+          <li><strong>Pre-market high/low:</strong> equivalent to the Asia range for stocks. Mark these before NY open — they are frequently swept at the open.</li>
+          <li><strong>Gap fills:</strong> individual stocks gap fill very frequently. A strong gap up followed by a sweep of pre-market high and MSS = short setup.</li>
+          <li><strong>Earnings rule:</strong> never hold positions into earnings reports. The overnight move bypasses all technical levels. Exit the day before.</li>
+          <li><strong>Sector correlation:</strong> tech stocks move together. If NVDA is in a clear downtrend, AAPL and META likely are too. Check the sector.</li>
+          <li><strong>Daily chart bias:</strong> for stocks, the daily chart is king. Only trade in the direction of the daily trend for each individual stock.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="asset-header">
+          <div class="asset-icon" style="color:var(--amber)">OTH</div>
+          <div><div class="asset-name">Other Pairs</div><div class="asset-sub">USD/CAD · DXY · Crypto (BTC/ETH)</div></div>
+        </div>
+        <ul>
+          <li><strong>USD/CAD:</strong> closely tied to crude oil prices. Always check Oil direction for bias before trading this pair. NY session is best.</li>
+          <li><strong>DXY (Dollar Index):</strong> not a direct trade, but use as a bias filter for all USD-correlated pairs and Gold. Critical reference tool.</li>
+          <li><strong>BTC/ETH (Crypto):</strong> ICT/TJR concepts apply but with more manipulation and less reliability. The liquidity sweeps are more extreme. Use wider stops and only trade during high-liquidity periods. Approach with caution.</li>
+          <li>All other pairs: same core ICT model applies — OBs, FVGs, liquidity sweeps, MSS. Adapt the session focus to each pair's most active time.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== RISK MANAGEMENT ===== -->
+    <div id="risk" class="section">
+      <div class="page-header">
+        <h1>Risk Management</h1>
+        <p>The most important section of this entire strategy. TJR emphasizes this above all else.</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric"><div class="metric-label">Risk Per Trade</div><div class="metric-value">1%</div><div class="metric-sub">maximum per trade</div></div>
+        <div class="metric"><div class="metric-label">Max Open Trades</div><div class="metric-value">2</div><div class="metric-sub">at any one time</div></div>
+        <div class="metric"><div class="metric-label">Daily Stop Loss</div><div class="metric-value">3%</div><div class="metric-sub">walk away if hit</div></div>
+        <div class="metric"><div class="metric-label">Weekly Drawdown</div><div class="metric-value">5%</div><div class="metric-sub">rest & review if hit</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--accent-dim)">🧮</div>
+          <h3>Position sizing formula</h3>
+        </div>
+        <p style="margin-bottom:12px">Never guess your lot size. Calculate this before every single trade:</p>
+        <div class="formula-box">
+          <div class="formula-title">Formula</div>
+          <div class="formula-text">Lot size = (Account × Risk%) ÷ (Stop pips × Pip value per lot)</div>
+          <div class="formula-example">
+            Example: $10,000 account · 1% risk = $100 max loss<br>
+            Stop loss = 20 pips · Pip value on EUR/USD = $10/pip per standard lot<br>
+            → Lot size = $100 ÷ (20 × $10) = 0.5 lots → risk exactly $100
+          </div>
+        </div>
+        <p>Use a position size calculator app or broker tool — never estimate. One wrong decimal in your lot size can turn a good trade into an account killer.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--red-dim)">🛡</div>
+          <h3>The non-negotiable golden rules</h3>
+        </div>
+        <div class="rule-row"><div class="rule-row-label">Rule 1</div><p>Never risk more than <strong>1% per trade.</strong> If you feel the urge to increase risk because "this setup is perfect" — that is your ego, not the market. Ignore it.</p></div>
+        <div class="rule-row"><div class="rule-row-label">Rule 2</div><p>Never add to a losing position. If the market has moved significantly against you, your thesis was wrong. Close it and re-evaluate. Averaging down destroys accounts.</p></div>
+        <div class="rule-row"><div class="rule-row-label">Rule 3</div><p>Your stop loss is sacred. Once it is placed, <strong>do not move it away from price.</strong> Moving a stop to give a trade more room is how small losses become account-ending ones.</p></div>
+        <div class="rule-row"><div class="rule-row-label">Rule 4</div><p>After 2 consecutive losses in a single day, <strong>stop trading for that day.</strong> Revenge trading after losses is the fastest way to destroy an account. Walk away and review.</p></div>
+        <div class="rule-row"><div class="rule-row-label">Rule 5</div><p>A 1:3 R:R means you can be <strong>wrong 70% of the time and still break even.</strong> You can be wrong 60% and still be profitable. Protect your winners — they carry your losing trades.</p></div>
+        <div class="rule-row"><div class="rule-row-label">Rule 6</div><p>If the setup doesn't show a minimum 1:3 risk-reward, <strong>skip the trade entirely.</strong> There is always another setup. The market opens every day. Never compromise your minimum R:R.</p></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:var(--purple-dim)">🧠</div>
+          <h3>Psychology — TJR's core message</h3>
+        </div>
+        <ul>
+          <li>The market does not owe you a win. Trade the process, not the profit.</li>
+          <li>A missed trade costs exactly $0. A bad trade costs real money. Missing setups is fine.</li>
+          <li>Write down your emotions <strong>before, during, and after</strong> every trade. You will see patterns in your behavior over time.</li>
+          <li>If you are angry, tired, emotionally distracted, or coming off a big win/loss streak: do not trade. The setup will still be there tomorrow.</li>
+          <li>Consistency beats home runs every time. Three solid 1:3 trades per week compounds faster than chasing 10x trades that never come.</li>
+          <li>The trading journal is your real edge. Review it weekly without judgment — only to learn. Most traders never do this. That's why most traders don't make it.</li>
+          <li>Your first goal is capital preservation, second goal is consistent process, third goal is profit. In that order — always.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== CHECKLIST ===== -->
+    <div id="checklist" class="section">
+      <div class="page-header">
+        <h1>Pre-Trade Checklist</h1>
+        <p>Run through this before every single trade. All items should be checked — no exceptions.</p>
+      </div>
+
+      <div id="progressWrap" style="margin-bottom:1rem">
+        <div class="progress-text" id="progressText">0 / 25 items checked</div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Higher timeframe analysis</h3></div>
+        <ul class="checklist" id="cl1">
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Weekly bias confirmed — bullish or bearish direction established</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Daily bias aligns with weekly direction — no conflict between timeframes</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">PDH and PDL are marked clearly on the chart</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Asian session high and low are marked (Forex pairs)</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Midnight open (00:00 UTC) and weekly open are marked</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Draw on liquidity identified — I know where price is likely heading today</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">No high-impact news event within 30 minutes of planned entry</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Entry confirmation</h3></div>
+        <ul class="checklist" id="cl2">
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Currently inside a valid kill zone (London or NY open preferred)</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Liquidity sweep has occurred — PDH, PDL, or equal highs/lows have been taken</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Market Structure Shift (MSS) confirmed on 5M or 15M after the sweep</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Displacement candle identified — strong move with high momentum, not a drift</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Fair Value Gap (FVG) or Order Block clearly identified for entry zone</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Entry is in the discount zone (for buys) or premium zone (for sells)</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Reaction candle visible at the OB/FVG zone — not entering blindly on first touch</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Multiple timeframe confluence — at least 2 TFs agree with the direction</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Risk management</h3></div>
+        <ul class="checklist" id="cl3">
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Risk:reward ratio is at least 1:3 — calculated, not estimated</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Lot size calculated correctly using the position sizing formula</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Stop loss placed at the correct structural level — below OB low or displacement low</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">TP1 and TP2 levels are set in the platform before entering the trade</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Daily 3% loss limit has not already been hit today</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">Currently holding fewer than 2 open trades at this moment</span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Mindset check</h3></div>
+        <ul class="checklist" id="cl4">
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">I am not entering this trade out of FOMO or because I missed an earlier move</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">I have not had 2 consecutive losses already today</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">I am calm, focused, and not trading out of emotion, boredom, or frustration</span></li>
+          <li onclick="toggleCheck(this)"><div class="check-box"><span class="check-mark">✓</span></div><span class="check-text">I accept that this trade may lose, and I am okay with that outcome</span></li>
+        </ul>
+      </div>
+
+      <button class="reset-btn" onclick="resetChecklist()">Reset all checkboxes</button>
+    </div>
+
+  </main>
+</div>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <button class="mobile-nav-item active" onclick="show('overview', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span class="mobile-nav-label">Overview</span>
+    </button>
+    <button class="mobile-nav-item" onclick="show('sessions', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span class="mobile-nav-label">Sessions</span>
+    </button>
+    <button class="mobile-nav-item" onclick="show('structure', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span class="mobile-nav-label">Structure</span>
+    </button>
+    <button class="mobile-nav-item" onclick="show('concepts', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="mobile-nav-label">Concepts</span>
+    </button>
+    <button class="mobile-nav-item" onclick="show('entry', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <span class="mobile-nav-label">Entry</span>
+    </button>
+    <button class="mobile-nav-item" onclick="show('assets', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span class="mobile-nav-label">Assets</span>
+    </button>
+    <button class="mobile-nav-item" onclick="show('risk', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span class="mobile-nav-label">Risk</span>
+    </button>
+    <button class="mobile-nav-item" onclick="show('checklist', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="mobile-nav-label">Checklist</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+  const SECTIONS = ['overview','sessions','structure','concepts','entry','assets','risk','checklist'];
+  const TOTAL_CHECKS = 25;
+
+  function show(id, clickedEl) {
+    SECTIONS.forEach(s => {
+      document.getElementById(s).classList.remove('active');
+    });
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(el => el.classList.remove('active'));
+    if (clickedEl) clickedEl.classList.add('active');
+    window.scrollTo(0, 0);
+    localStorage.setItem('lastSection', id);
+  }
+
+  function toggleCheck(li) {
+    li.classList.toggle('checked');
+    updateProgress();
+    saveChecklist();
+  }
+
+  function updateProgress() {
+    const checked = document.querySelectorAll('.checklist li.checked').length;
+    const pct = Math.round((checked / TOTAL_CHECKS) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressText').textContent = checked + ' / ' + TOTAL_CHECKS + ' items checked';
+    if (checked === TOTAL_CHECKS) {
+      document.getElementById('progressBar').style.background = '#00e5a0';
+      document.getElementById('progressText').textContent = '✓ All checks complete — you may enter the trade';
+      document.getElementById('progressText').style.color = '#00e5a0';
+    } else {
+      document.getElementById('progressBar').style.background = 'var(--accent)';
+      document.getElementById('progressText').style.color = 'var(--text3)';
+    }
+  }
+
+  function saveChecklist() {
+    const states = [];
+    document.querySelectorAll('.checklist li').forEach(li => {
+      states.push(li.classList.contains('checked') ? 1 : 0);
+    });
+    try { localStorage.setItem('checklistState', JSON.stringify(states)); } catch(e) {}
+  }
+
+  function loadChecklist() {
+    try {
+      const saved = localStorage.getItem('checklistState');
+      if (!saved) return;
+      const states = JSON.parse(saved);
+      const items = document.querySelectorAll('.checklist li');
+      states.forEach((s, i) => {
+        if (s && items[i]) items[i].classList.add('checked');
+      });
+      updateProgress();
+    } catch(e) {}
+  }
+
+  function resetChecklist() {
+    document.querySelectorAll('.checklist li').forEach(li => li.classList.remove('checked'));
+    updateProgress();
+    try { localStorage.removeItem('checklistState'); } catch(e) {}
+  }
+
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBtn').classList.add('visible');
+  });
+
+  async function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const result = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBtn').classList.remove('visible');
+  }
+
+  window.addEventListener('appinstalled', () => {
+    document.getElementById('installBtn').classList.remove('visible');
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadChecklist();
+    const last = localStorage.getItem('lastSection');
+    if (last && SECTIONS.includes(last)) {
+      const navItem = document.querySelector(`.nav-item[onclick="show('${last}', this)"]`);
+      const mobileItem = document.querySelector(`.mobile-nav-item[onclick="show('${last}', this)"]`);
+      show(last, navItem || mobileItem);
+    }
+  });
+</script>
+</body>
+</html>
